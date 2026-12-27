@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Шлях до світла</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0; background:#171c20; color:#f5e8c9;
+  font-family:Georgia,serif; padding:12px;
+}
+.app { max-width:480px; margin:auto; }
+header { text-align:center; padding:12px 0 16px; }
+h1 { font-size:27px; margin:5px; color:#e8c985; }
+.sub { color:#b9aa8c; font-size:13px; }
+.stats {
+ display:grid; grid-template-columns:repeat(3,1fr);
+ gap:7px; margin-bottom:12px;
+}
+.stat {
+ background:#303b37; border:1px solid #56634e;
+ border-radius:10px; padding:10px 3px; text-align:center;
+ font-size:12px;
+}
+.stat b { display:block; color:#f1d18b; font-size:19px; margin-top:5px; }
+.scene {
+ background:#637b55; border:4px solid #a58a5d;
+ border-radius:12px; padding:12px; min-height:290px;
+ position:relative; overflow:hidden;
+ background-image:
+ linear-gradient(90deg,transparent 48%,#718c60 48%,#718c60 52%,transparent 52%),
+ linear-gradient(0deg,transparent 48%,#718c60 48%,#718c60 52%,transparent 52%);
+ background-size:40px 40px;
+}
+.scene:before {
+ content:""; position:absolute; inset:0;
+ background:linear-gradient(180deg,#314b3a22,#172b2655);
+ pointer-events:none;
+}
+.scene-title { position:relative; text-align:center; font-size:13px; color:#fff0c9; }
+.buildings {
+ position:relative; display:grid;
+ grid-template-columns:1fr 1fr; gap:12px;
+ margin-top:22px;
+}
+.building {
+ min-height:90px; display:flex; flex-direction:column;
+ align-items:center; justify-content:center;
+ background:#405c45cc; border:2px solid #b6a276;
+ border-radius:8px; text-align:center;
+ font-size:35px; text-shadow:2px 2px #333;
+}
+.building small { font-size:12px; color:#fff0c9; }
+.monks {
+ position:relative; text-align:center;
+ margin-top:14px; font-size:30px;
+}
+.level {
+ background:#303b37; padding:12px; border-radius:10px;
+ margin-top:12px; border:1px solid #56634e;
+}
+.bar { background:#18231e; height:10px; border-radius:10px; overflow:hidden; margin-top:8px; }
+.fill { height:100%; background:#d4b36d; width:0%; transition:width .3s; }
+h2 { color:#e8c985; font-size:19px; margin:17px 0 9px; }
+.actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+button {
+ border:1px solid #8d7952; border-radius:9px;
+ background:#39483d; color:#fff0d1;
+ padding:13px 8px; font-size:14px;
+ font-family:inherit; cursor:pointer;
+}
+button:active { transform:scale(.97); background:#566747; }
+button span { display:block; font-size:23px; margin-bottom:5px; }
+.panel {
+ background:#29352f; border:1px solid #53644f;
+ border-radius:10px; padding:12px; margin-top:10px;
+}
+.item {
+ display:flex; justify-content:space-between; align-items:center;
+ gap:8px; padding:10px 0; border-bottom:1px solid #48554a;
+ font-size:14px;
+}
+.item:last-child { border:0; }
+.item button { padding:9px 12px; white-space:nowrap; }
+.scripture {
+ line-height:1.6; font-size:15px; color:#f0dfbd;
+}
+.note { font-size:12px; color:#b9aa8c; line-height:1.5; }
+footer { text-align:center; color:#938a75; font-size:11px; padding:20px 0; }
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div style="font-size:30px">✝️ 🕯️ ✝️</div>
+  <h1>Шлях до світла</h1>
+  <div class="sub">Маленький монастир великої віри</div>
+</header>
+
+<div class="stats">
+ <div class="stat">⭐ Рівень<b id="level">1</b></div>
+ <div class="stat">✨ Досвід<b id="xp">0</b></div>
+ <div class="stat">🪙 Монети<b id="coins">20</b></div>
+</div>
+
+<div class="scene">
+ <div class="scene-title">🏰 Твій монастир</div>
+ <div class="buildings">
+  <div class="building">⛪<small>Храм</small></div>
+  <div class="building">📚<small>Бібліотека</small></div>
+  <div class="building">🌳<small>Сад</small></div>
+  <div class="building" id="extra">🪵<small>Порожня ділянка</small></div>
+ </div>
+ <div class="monks">🧎‍♂️</div>
+</div>
+
+<div class="level">
+ <div style="display:flex;justify-content:space-between">
+  <b>Духовний шлях</b>
+  <span id="progressText">0 / 100 XP</span>
+ </div>
+ <div class="bar"><div class="fill" id="progress"></div></div>
+ <div class="note" style="margin-top:8px">Зростай у молитві, пізнанні Святого Письма та любові до ближнього.</div>
+</div>
+
+<h2>🙏 Духовне життя</h2>
+<div class="actions">
+ <button onclick="pray()"><span>🙏</span>Помолитися</button>
+ <button onclick="readBible()"><span>📖</span>Читати Писання</button>
+ <button onclick="goodDeed()"><span>❤️</span>Добра справа</button>
+ <button onclick="showVerse()"><span>✝️</span>Слово дня</button>
+</div>
+
+<div class="panel" id="message">
+ <b>Мир тобі!</b>
+ <p class="note">Нехай цей день стане маленьким кроком до світла.</p>
+</div>
+
+<h2>📖 Святе Письмо</h2>
+<div class="panel">
+ <div class="scripture" id="verse">
+  «Господь — то мій Пастир, тому в недостатку не буду».
+ </div>
+ <p class="note">Псалом 22 (23):1, переклад може відрізнятися залежно від видання Біблії.</p>
+ <button style="width:100%" onclick="readBible()">Прочитати та поміркувати</button>
+</div>
+
+<h2>🏛️ Розбудова монастиря</h2>
+<div class="panel" id="shop">
+ <div class="item">
+  <span>🕯️ Свічка<br><small>Прикраса храму</small></span>
+  <button onclick="buy('Свічка',10,'🕯️')">10 🪙 Купити</button>
+ </div>
+ <div class="item">
+  <span>🖼️ Ікона<br><small>Прикраса храму</small></span>
+  <button onclick="buy('Ікона',25,'🖼️')">25 🪙 Купити</button>
+ </div>
+ <div class="item">
+  <span>🔔 Дзвін<br><small>Покращення монастиря</small></span>
+  <button onclick="buy('Дзвін',50,'🔔')">50 🪙 Купити</button>
+ </div>
+ <div class="item">
+  <span>🌸 Квітник<br><small>Для монастирського саду</small></span>
+  <button onclick="buy('Квітник',35,'🌸')">35 🪙 Купити</button>
+ </div>
+</div>
+
+<h2>🎒 Мої придбання</h2>
+<div class="panel">
+ <div id="inventory" class="note">Поки що порожньо.</div>
+</div>
+
+<footer>
+  «Світло світить у темряві» ✝️<br>
+  Шлях до світла • Перша версія
+</footer>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg) {
+ tg.ready();
+ tg.expand();
+}
+
+let data = JSON.parse(localStorage.getItem('monasterySave') || 'null') || {
+ xp:0, coins:20, level:1, inventory:[]
+};
+
+function save() {
+ localStorage.setItem('monasterySave',JSON.stringify(data));
+ update();
+}
+
+function update() {
+ data.level = Math.floor(data.xp/100)+1;
+ document.getElementById('level').textContent=data.level;
+ document.getElementById('xp').textContent=data.xp;
+ document.getElementById('coins').textContent=data.coins;
+ let progress=data.xp%100;
+ document.getElementById('progress').style.width=progress+'%';
+ document.getElementById('progressText').textContent=progress+' / 100 XP';
+ document.getElementById('inventory').textContent=
+ data.inventory.length ? data.inventory.join(' • ') : 'Поки що порожньо.';
+ let extra=document.getElementById('extra');
+ if(data.inventory.includes('Квітник')) {
+  extra.innerHTML='🌸<small>Квітник</small>';
+ } else if(data.inventory.includes('Дзвін')) {
+  extra.innerHTML='🔔<small>Дзвін</small>';
+ }
+}
+
+function message(title,text) {
+ document.getElementById('message').innerHTML=
+ '<b>'+title+'</b><p class="note">'+text+'</p>';
+}
+
+function pray() {
+ data.xp+=5;
+ message('🙏 Час молитви','Ти приділив час молитві. Нехай вона буде щирою, а не просто способом отримати очки.');
+ save();
+}
+
+function readBible() {
+ data.xp+=8;
+ message('📖 Читання Святого Письма','Ти прочитав уривок і присвятив час роздумам над Божим Словом.');
+ save();
+}
+
+function goodDeed() {
+ data.xp+=7;
+ data.coins+=5;
+ message('❤️ Добра справа','Ти зробив добру справу. Милосердя починається з маленьких вчинків.');
+ save();
+}
+
+const verses=[
+ ['«Господь — то мій Пастир, тому в недостатку не буду».','Псалом 22 (23):1'],
+ ['«Любіть один одного, як Я вас полюбив».','Івана 15:12'],
+ ['«Не бійся, тільки віруй!»','Марка 5:36'],
+ ['«Бог є любов».','1 Івана 4:8'],
+ ['«Просіть — і буде вам дано».','Матвія 7:7']
+];
+
+function showVerse() {
+ let v=verses[Math.floor(Math.random()*verses.length)];
+ document.getElementById('verse').textContent=v[0];
+ message('✝️ Слово для роздумів',v[1]+' — прочитай цей уривок у своїй Біблії.');
+}
+
+function buy(name,cost,emoji) {
+ if(data.inventory.includes(name)) {
+  message('🏛️ Уже придбано','Цей предмет уже є у твоєму монастирі.');
+  return;
+ }
+ if(data.coins<cost) {
+  message('🪙 Недостатньо монет','Виконуй добрі справи, щоб отримати ігрові монети.');
+  return;
+ }
+ data.coins-=cost;
+ data.inventory.push(name);
+ message('✨ Покупка успішна',emoji+' Ти придбав: '+name+'.');
+ save();
+}
+
+update();
+</script>
+</body>
+</html>
